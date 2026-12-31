@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-31",
+  "species": {
+    "path": "2026-12-31/species.tsv",
+    "bytes": 1039031,
+    "md5": "f84ce7d1e850b61580fa2cb22bcf6fa9"
+  },
+  "photo": {
+    "path": "2026-12-31/photo.table",
+    "bytes": 3572044,
+    "md5": "a19571f471a01c407d45c4bacde67d29"
+  }
+}
