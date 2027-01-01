@@ -3,13 +3,13 @@
 The version folder is species/v1/<date> with its species.tsv. Rows of the previous table (photo.table,
 or bioclip-2-wide.head the first time) are kept as they are; new names are written by the model's text
 half (hf.co/imageomics/bioclip-2). Then writes species/v1/index.json, which makes this version the live one.
+Without new names there is no new table: the index keeps pointing at the previous one.
 
 The table: a float32 scale per name, then 768 int8 per name. Score of a photo = scale * (row . photo) / |photo|,
 the same number the model's own text half gives, times 100.
 """
 import csv, hashlib, json, os, sys
 import numpy as np
-import open_clip, torch
 
 FOLDER, PREVIOUS, MODEL = sys.argv[1:4]
 SIZE = 768
@@ -44,6 +44,7 @@ assert [int(r['photo']) for r in rows] == list(range(len(rows)))
 scales, values = previous()
 new = rows[len(scales):]
 if new:
+    import open_clip, torch
     model, _, _ = open_clip.create_model_and_transforms(f'local-dir:{MODEL}')
     words = open_clip.get_tokenizer(f'local-dir:{MODEL}')
     model.eval()
@@ -55,17 +56,20 @@ if new:
     more = packed(np.concatenate(made))
     scales, values = np.concatenate([scales, more[0]]), np.concatenate([values, more[1]])
 assert len(scales) == len(rows)
-with open(table, 'wb') as file:
-    file.write(scales.astype('<f4').tobytes() + values.tobytes())
+if new or not PREVIOUS.endswith('.table'):
+    with open(table, 'wb') as file:
+        file.write(scales.astype('<f4').tobytes() + values.tobytes())
+else:
+    table = PREVIOUS
 
 
-def entry(name):
-    data = open(os.path.join(FOLDER, name), 'rb').read()
-    return {'path': f'{version}/{name}', 'bytes': len(data), 'md5': hashlib.md5(data).hexdigest()}
+def entry(path):
+    data = open(path, 'rb').read()
+    return {'path': '/'.join(os.path.abspath(path).split(os.sep)[-2:]), 'bytes': len(data), 'md5': hashlib.md5(data).hexdigest()}
 
 
 version = os.path.basename(os.path.normpath(FOLDER))
-index = {'version': version, 'species': entry('species.tsv'), 'photo': entry('photo.table')}
+index = {'version': version, 'species': entry(os.path.join(FOLDER, 'species.tsv')), 'photo': entry(table)}
 with open(os.path.join(os.path.dirname(os.path.normpath(FOLDER)), 'index.json'), 'w') as file:
     file.write(json.dumps(index, indent=2) + '\n')
 print(len(rows), 'names,', len(new), 'new')

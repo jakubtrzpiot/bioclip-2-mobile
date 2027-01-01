@@ -9,7 +9,7 @@ CACHE, PREVIOUS, OUT = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLUMNS = ['taxonID', 'scientificName', 'vernacularName', 'vernacularNameEn', 'group', 'order', 'family',
            'taxonomicStatus', 'acceptedNameUsageID', 'aliases', 'synonyms', 'col', 'gbif', 'reports', 'months',
-           'iucn', 'common', 'tame', 'photo', 'sound', 'level']
+           'iucn', 'common', 'tame', 'photo', 'sound', 'level', 'share']
 LISTS = {'aliases', 'synonyms', 'col', 'months'}
 # A species needs this many reports for its months to mean something
 SEASON_REPORTS = 100
@@ -27,6 +27,8 @@ read = lambda name: json.load(open(os.path.join(CACHE, name)))
 counts, totals = read('months.json').values()
 names, iucn, wikidata = read('names.json'), read('iucn.json'), read('wikidata.json')
 hand = json.load(open(os.path.join(HERE, 'hand.json')))
+# Rarity is worked out apart, from the reports in each of the 380 counties: id -> level, share
+levels = read('levels.json') if os.path.exists(os.path.join(CACHE, 'levels.json')) else {}
 
 plain = lambda name: re.sub(r' \([A-Z][^)]*\)', '', name)
 species_name = lambda name: bool(re.fullmatch(r'[A-Z][a-z-]+ [a-z-]+', name))
@@ -192,6 +194,14 @@ for row in rows:
         if row['iucn'] and iucn.get((row['col'] or [''])[0], row['iucn']) != strictest:
             softer.append(f'{row["vernacularName"]} ({row["scientificName"]}): kept {strictest}')
         row['iucn'] = strictest
+
+for row in rows:
+    row.setdefault('share', '')
+    found = levels.get(row['taxonID'])
+    if row['scientificName'] in hand['tame']:
+        row['tame'], row['months'], row['level'], row['share'] = '1', [], '', ''
+    elif found:
+        row['level'], row['share'] = found['level'], f'{found["share"]:.10f}'.rstrip('0').rstrip('.') if 'share' in found else ''
 
 photo = max([int(r['photo']) for r in rows if r['photo'] != ''], default=-1)
 for row in rows:

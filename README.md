@@ -27,7 +27,7 @@ Licence: MIT, see LICENSE. The changes to the original are the conversion, the 4
 
 8,140 species: everything that eBird, iNaturalist, Observation.org and naturgucker reported in Poland since 2006, and some that were on the list before. 4,168 have a Polish name.
 
-An app reads [`species/v1/index.json`](species/v1/index.json) first. It names the newest version, with the size and MD5 of its two files. A version's folder is never changed or deleted, a new list gets a new folder. `v1` is the file format: a change that an older app can't read gets `v2` next to it.
+An app reads [`species/v1/index.json`](species/v1/index.json) first. It names the newest version, with the path, size and MD5 of its two files. When the names for the photo model stay the same, a new version points at the older `photo.table`. A version's folder is never changed or deleted, a new list gets a new folder. `v1` is the file format: a change that an older app can't read gets `v2` next to it.
 
 ### species.tsv
 
@@ -52,7 +52,8 @@ UTF-8, tab-separated, one species a line, no quotes. The first line names the co
 | common, tame | `1` for a common species, and for farm animals and pets |
 | photo | Its row in photo.table |
 | sound | Its row in the output of BirdNET+ V3.0 |
-| level | How rare it is, 0 to 4. Not filled in yet |
+| level | How rare it is in Poland, from 0 (everywhere) to 4 (exceptional). Birds, mammals, amphibians, reptiles and part of the insects; empty for the others and for tame ones |
+| share | What the level comes from: its percent of the reports of its group (birds, mammals, insects, or amphibians and reptiles together), averaged over the 380 counties |
 
 ### photo.table
 
@@ -63,10 +64,10 @@ The names the photo model can answer with, written by the text part of BioCLIP 2
 ```
 python3 species/build/fetch.py <cache>
 python3 species/build/make.py <cache> species/v1/<last date>/species.tsv species/v1/<today>
-python3 species/build/photo.py species/v1/<today> species/v1/<last date>/photo.table <BioCLIP 2 folder>
+python3 species/build/photo.py species/v1/<today> species/v1/<photo path in index.json> <BioCLIP 2 folder>
 ```
 
-The first downloads what is needed, without any keys. The second makes the list, stops when an id would be lost or used twice, and leaves a report of what changed in the cache folder. The third needs PyTorch, open_clip and the original BioCLIP 2, adds the new names to the table, and points `index.json` at the new version. Corrections by hand are in `species/build/hand.json`.
+The first downloads what is needed, without any keys. The second makes the list, stops when an id would be lost or used twice, and leaves a report of what changed in the cache folder. The third needs PyTorch, open_clip and the original BioCLIP 2, adds the new names to the table, and points `index.json` at the new version. The levels are worked out apart: `make.py` keeps the ones a species has, and takes new ones from `<cache>/levels.json`. Corrections by hand are in `species/build/hand.json`.
 
 ### Sources
 

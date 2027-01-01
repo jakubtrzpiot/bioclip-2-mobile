@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-31",
+  "version": "2026-12-31.2",
   "species": {
-    "path": "2026-12-31/species.tsv",
-    "bytes": 1039031,
-    "md5": "f84ce7d1e850b61580fa2cb22bcf6fa9"
+    "path": "2026-12-31.2/species.tsv",
+    "bytes": 1053293,
+    "md5": "49d6036d31c3c4864573f4a31833d72a"
   },
   "photo": {
     "path": "2026-12-31/photo.table",
