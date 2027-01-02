@@ -178,6 +178,12 @@ for row in fresh:
     used.add(name)
 
 rows += fresh
+for row in rows:
+    latin = row['scientificName']
+    if latin in hand['polish']:
+        row['vernacularName'] = hand['polish'][latin]
+        row['aliases'] = [a for a in row['aliases'] if a.lower() != row['vernacularName'].lower()]
+    row['aliases'] = [*row['aliases'], *(n for n in hand['also'].get(latin, []) if n not in row['aliases'])]
 softer = []
 for row in rows:
     own = [counts[k] for k in row['col'] if k in counts]
