@@ -25,7 +25,7 @@ Licence: MIT, see LICENSE. The changes to the original are the conversion, the 4
 
 ## Animal list
 
-8,140 species: everything that eBird, iNaturalist, Observation.org and naturgucker reported in Poland since 2006, and some that were on the list before. 4,168 have a Polish name.
+8,140 species: everything that eBird, iNaturalist, Observation.org and naturgucker reported in Poland since 2006, and some that were on the list before. 4,382 have a Polish name.
 
 An app reads [`species/v1/index.json`](species/v1/index.json) first. It names the newest version, with the path, size and MD5 of its two files. When the names for the photo model stay the same, a new version points at the older `photo.table`. A version's folder is never changed or deleted, a new list gets a new folder. `v1` is the file format: a change that an older app can't read gets `v2` next to it.
 
@@ -74,4 +74,5 @@ The first downloads what is needed, without any keys. The second makes the list,
 - Reports, months and Red List categories: [GBIF](https://www.gbif.org) occurrence counts for four datasets: [eBird](https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e) (CC BY 4.0), [iNaturalist](https://www.gbif.org/dataset/50c9509d-22c7-4a22-a47d-8c48425ef4a7) (CC BY-NC 4.0), [Observation.org](https://www.gbif.org/dataset/8a863029-f435-446a-821e-275f4f641165) (CC BY-NC 4.0) and [naturgucker](https://www.gbif.org/dataset/6ac3f774-d9fb-4796-b3e9-92bf6c81c084) (CC BY 4.0). Only counts are used, no single report, photo or place.
 - Names and classification: [Catalogue of Life](https://www.catalogueoflife.org) (CC BY 4.0), changed as described above
 - Missing Polish names: [Wikidata](https://www.wikidata.org) (CC0)
+- Polish names corrected and added by hand: [Komisja Faunistyczna](https://komisjafaunistyczna.pl/lista) (birds), [lepidoptera.eu](https://lepidoptera.eu) (moths and butterflies) and [Polish Wikipedia](https://pl.wikipedia.org)
 - Name table: [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2) (MIT)
